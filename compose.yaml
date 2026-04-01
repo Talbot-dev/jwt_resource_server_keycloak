@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: glud-postgres
+    env_file:
+      - .env.docker
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1.0
+    container_name: glud-keycloak
+    command: ["start-dev", "--import-realm"]
+    env_file:
+      - .env.docker
+    ports:
+      - "8090:8080"
+    volumes:
+      - ./docker/keycloak/import:/opt/keycloak/data/import:ro
+    depends_on:
+      - postgres
+
+  app:
+    build:
+      context: .
+      dockerfile: docker/backend/Dockerfile
+    container_name: glud-auth-app
+    env_file:
+      - .env.docker
+    ports:
+      - "9090:9090"
+    depends_on:
+      - keycloak
+
+volumes:
+  postgres_data:

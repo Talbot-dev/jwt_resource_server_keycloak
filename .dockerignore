@@ -1,0 +1,6 @@
+.git
+.idea
+target
+Dockerfile
+compose.override.yaml
+README.md
